@@ -20,8 +20,8 @@ app = Flask(__name__)
 USE_REAL_EEG = False   # when connect with an EEG set as True
 SERIAL_PORT = "/dev/ttyUSB0"   # /dev/ttyUSB0 or /dev/ttyACM0
 BAUD_RATE = 115200
-TELEGRAM_BOT_TOKEN = "8709121990:AAF3_AtvOQ-VCYCPaObYl3ht1avulVffqUw"
-TELEGRAM_CHAT_ID = ["8760680095"]  # replace with Telegram chat ID
+TELEGRAM_BOT_TOKEN = "your_bot_token"  # bot token from Telegram BotFather
+TELEGRAM_CHAT_ID = "your_chat_id"  # replace with Telegram chat ID
 last_alert_time = 0
 ALERT_COOLDOWN = 60  # seconds
 
