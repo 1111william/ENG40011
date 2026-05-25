@@ -20,8 +20,6 @@ app = Flask(__name__)
 USE_REAL_EEG = False   # when connect with an EEG set as True
 SERIAL_PORT = "/dev/ttyUSB0"   # /dev/ttyUSB0 or /dev/ttyACM0
 BAUD_RATE = 115200
-TELEGRAM_BOT_TOKEN = "your_bot_token"  # bot token from Telegram BotFather
-TELEGRAM_CHAT_ID = "your_chat_id"  # replace with Telegram chat ID
 last_alert_time = 0
 ALERT_COOLDOWN = 60  # seconds
 
@@ -38,18 +36,54 @@ eeg_buffer = []
 # Alert function (optional, can be triggered on high risk)
 # =========================
 
+TELEGRAM_BOT_TOKEN = "8709121990:AAF3_AtvOQ-VCYCPaObYl3ht1avulVffqUw"
+
+def get_all_chat_ids():
+
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/getUpdates"
+
+    response = requests.get(url)
+
+    data = response.json()
+
+    chat_ids = []
+
+    for item in data["result"]:
+
+        chat_id = item["message"]["chat"]["id"]
+
+        # Avoid duplicates
+        if chat_id not in chat_ids:
+            chat_ids.append(chat_id)
+
+    return chat_ids
+
+
 def send_phone_alert(risk, eeg_value):
-    message = f"Warning: High seizure risk detected!\nRisk Level: {risk}\nEEG Value: {eeg_value}"
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-    data = {
-        "chat_id": TELEGRAM_CHAT_ID,
-        "text": message
-    }
-    try:
-        requests.post(url, data=data)
-        print("Alert sent to phone.")
-    except Exception as e:
-        print("Failed to send alert:", e)
+
+    send_url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+
+    message = (
+        f"⚠️ Warning: High seizure risk detected!\n"
+        f"Risk Level: {risk}\n"
+        f"EEG Value: {eeg_value}"
+    )
+
+    chat_ids = get_all_chat_ids()
+
+    for chat_id in chat_ids:
+
+        payload = {
+            "chat_id": chat_id,
+            "text": message
+        }
+
+        try:
+            requests.post(send_url, data=payload)
+            print(f"Alert sent to {chat_id}")
+
+        except Exception as e:
+            print(f"Failed to send to {chat_id}: {e}")
 
 
 # =========================
